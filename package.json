@@ -1,0 +1,41 @@
+{
+  "name": "agent-starter",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "bun run format:check && bun run lint && bun run typecheck",
+    "deploy": "bun run build && wrangler deploy",
+    "dev": "vite dev",
+    "dryrun": "bun run build && wrangler deploy --dry-run",
+    "format": "biome format .",
+    "start": "vite dev",
+    "typecheck": "tsc --build --pretty false",
+    "types": "wrangler types env.d.ts"
+  },
+  "dependencies": {
+    "@streamdown/code": "^1.1.1",
+    "ai": "^6.0.188",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "streamdown": "^2.5.0",
+    "workers-ai-provider": "^3.1.14",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.16",
+    "@cloudflare/vite-plugin": "1.37.2",
+    "@cloudflare/workers-types": "latest",
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^25.9.1",
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.14",
+    "wrangler": "^4.96.0"
+  }
+}
