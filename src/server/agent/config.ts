@@ -1,9 +1,10 @@
 import { createWorkersAI } from "workers-ai-provider";
+import { AGENT_MODEL_ID } from "../../shared/agent-model";
 
 export const AGENT_CONFIG = {
-	maxSteps: 20,
 	contextLimit: 100_000,
-	id: "glm-4.7-flash",
+	id: AGENT_MODEL_ID,
+	maxSteps: 20,
 	system: `
 You are a bot designed to read and assist with AI-SDK-X documentation.
 
@@ -21,5 +22,5 @@ For Example:
 } as const;
 
 export function createAgentModel(env: Env) {
-	return createWorkersAI({ binding: env.AI })("@cf/zai-org/glm-4.7-flash");
+	return createWorkersAI({ binding: env.AI })(AGENT_MODEL_ID);
 }

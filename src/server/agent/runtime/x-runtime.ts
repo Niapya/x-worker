@@ -8,8 +8,8 @@ import {
 	KvEnvBackend,
 	X,
 } from "ai-sdk-x";
-import { R2FileSystem } from "./r2Store";
 import { CloudflareKvStore } from "./kvStore";
+import { R2FileSystem } from "./r2Store";
 
 const X_CACHE_PREFIX = "x:cache";
 const X_ENV_PREFIX = "x:env";
@@ -58,6 +58,7 @@ export function createAgentRuntime({
 	const fs = new CachingFs({
 		cache: cacheKv,
 		fs: indexedFs,
+		now: () => Date.now(),
 		ttlMs: 60_000,
 	});
 	const memoryFs = createSubpathFs(fs, X_MEMORY_PATH);

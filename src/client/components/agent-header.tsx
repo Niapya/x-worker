@@ -1,7 +1,8 @@
-import { Bot, CircleStop, Trash2 } from "lucide-react";
+import { CircleStop, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
+import { AGENT_MODEL_ID } from "../../shared/agent-model";
 
 type AgentHeaderProps = {
 	canClear: boolean;
@@ -45,7 +46,7 @@ export function AgentHeader({
 						<Badge variant="outline">AI SDK X</Badge>
 					</div>
 					<p className="mt-1 truncate text-muted-foreground text-xs">
-						Cloudflare Worker Demo
+						Cloudflare Worker Demo · {AGENT_MODEL_ID}
 					</p>
 				</div>
 			</div>

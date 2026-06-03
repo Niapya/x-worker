@@ -27,6 +27,11 @@ export function App() {
 		isStreaming || status === "submitted" || status === "streaming";
 	const canSend = input.trim().length > 0 && !isBusy;
 
+	function clearConversation() {
+		clearHistory();
+		void agent.stub.clearContext();
+	}
+
 	function submitPrompt() {
 		const text = input.trim();
 		if (!text || isBusy) {
@@ -37,12 +42,12 @@ export function App() {
 	}
 
 	return (
-		<main className="flex h-screen flex-col bg-background text-foreground">
+		<main className="flex h-dvh flex-col bg-background text-foreground">
 			<AgentHeader
 				canClear={messages.length > 0 && !isBusy}
 				isRecovering={Boolean(isRecovering)}
 				isStreaming={Boolean(isStreaming)}
-				onClear={() => clearHistory()}
+				onClear={clearConversation}
 				onStop={() => stop()}
 				status={status}
 			/>

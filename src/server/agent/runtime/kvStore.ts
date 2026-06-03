@@ -1,36 +1,45 @@
 import type { KVStorage } from "ai-sdk-x";
 
-type KvEnvelope = {
-	expiresAt: number | null;
-	value: string;
-};
+const MIN_EXPIRATION_TTL_SECONDS = 60;
 
 export class CloudflareKvStore implements KVStorage {
+	private readonly prefix: string;
+
 	constructor(
 		private readonly kv: KVNamespace,
-		private readonly prefix: string,
-		private readonly now = () => Date.now(),
-	) {}
+		prefix: string,
+	) {
+		this.prefix = prefix.replace(/:+$/u, "");
+	}
+
+	async delete(key: string) {
+		await this.kv.delete(this.key(key));
+	}
+
+	async get(key: string) {
+		return this.kv.get(this.key(key), "text");
+	}
 
 	async list(prefix = "", limit?: number) {
-		const storagePrefix = this.key(prefix);
 		const keys: string[] = [];
 		let cursor: string | undefined;
 
 		do {
+			const remaining = limit === undefined ? undefined : limit - keys.length;
+			if (remaining !== undefined && remaining <= 0) {
+				break;
+			}
+
 			const result = await this.kv.list({
 				cursor,
-				limit: Math.min(Math.max((limit ?? 1_000) - keys.length, 1), 1_000),
-				prefix: storagePrefix,
+				limit: remaining,
+				prefix: this.key(prefix),
 			});
 
 			for (const entry of result.keys) {
-				const logicalKey = this.unkey(entry.name);
-				if ((await this.get(logicalKey)) !== null) {
-					keys.push(logicalKey);
-				}
-				if (limit && keys.length >= limit) {
-					return keys;
+				keys.push(this.unkey(entry.name));
+				if (limit !== undefined && keys.length >= limit) {
+					break;
 				}
 			}
 
@@ -40,36 +49,17 @@ export class CloudflareKvStore implements KVStorage {
 		return keys;
 	}
 
-	async get(key: string) {
-		const raw = await this.kv.get(this.key(key));
-		if (raw === null) {
-			return null;
-		}
-
-		const envelope = this.parse(raw);
-		if (!envelope) {
-			return raw;
-		}
-
-		if (envelope.expiresAt !== null && envelope.expiresAt <= this.now()) {
-			await this.delete(key);
-			return null;
-		}
-
-		return envelope.value;
-	}
-
 	async set(key: string, value: string, ttl?: number) {
-		const expiresAt =
-			ttl && Number.isFinite(ttl) && ttl > 0 ? this.now() + ttl : null;
-		await this.kv.put(
-			this.key(key),
-			JSON.stringify({ expiresAt, value } satisfies KvEnvelope),
-		);
-	}
-
-	async delete(key: string) {
-		await this.kv.delete(this.key(key));
+		const options =
+			ttl !== undefined && ttl > 0
+				? {
+						expirationTtl: Math.max(
+							MIN_EXPIRATION_TTL_SECONDS,
+							Math.ceil(ttl / 1000),
+						),
+					}
+				: undefined;
+		await this.kv.put(this.key(key), value, options);
 	}
 
 	private key(key: string) {
@@ -77,21 +67,7 @@ export class CloudflareKvStore implements KVStorage {
 	}
 
 	private unkey(key: string) {
-		return key.slice(this.prefix.length + 1);
-	}
-
-	private parse(raw: string): KvEnvelope | null {
-		try {
-			const value = JSON.parse(raw) as Partial<KvEnvelope>;
-			if (
-				typeof value.value === "string" &&
-				(value.expiresAt === null || typeof value.expiresAt === "number")
-			) {
-				return value as KvEnvelope;
-			}
-		} catch {
-			return null;
-		}
-		return null;
+		const prefix = `${this.prefix}:`;
+		return key.startsWith(prefix) ? key.slice(prefix.length) : key;
 	}
 }

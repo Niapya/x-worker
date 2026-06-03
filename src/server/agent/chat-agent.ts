@@ -1,4 +1,5 @@
 import { AIChatAgent } from "@cloudflare/ai-chat";
+import { callable } from "agents";
 import { Session } from "agents/experimental/memory/session";
 import {
 	convertToModelMessages,
@@ -8,13 +9,11 @@ import {
 	streamText,
 	type ToolSet,
 } from "ai";
-import type { EnvSnapshot } from "ai-sdk-x";
 import { AGENT_CONFIG, createAgentModel } from "./config";
 import { createAgentRuntime, xToolConfig } from "./runtime/x-runtime";
 
 type ChatAgentState = {
 	usedContextTokens: number;
-	xEnvSnapshot?: EnvSnapshot;
 };
 
 const CONTEXT_LIMIT_ERROR =
@@ -67,6 +66,11 @@ export class ChatAgent extends AIChatAgent<Env, ChatAgentState> {
 			instanceName: this.name,
 		});
 		return this.xRuntime;
+	}
+
+	@callable()
+	clearContext() {
+		this.setState({ usedContextTokens: 0 });
 	}
 
 	async onChatMessage(

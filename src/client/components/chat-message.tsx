@@ -103,9 +103,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
 				)}
 				<MessageActions className={isUser ? "justify-end" : ""}>
 					<span className="text-xs">
-						{toolParts.length > 0
-							? `${toolParts.length} tool event`
-							: ""}
+						{toolParts.length > 0 ? `${toolParts.length} tool event` : ""}
 					</span>
 				</MessageActions>
 			</div>

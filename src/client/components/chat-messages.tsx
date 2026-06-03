@@ -24,7 +24,7 @@ type ChatMessagesProps = {
 export function ChatMessages({ isStreaming, messages }: ChatMessagesProps) {
 	return (
 		<ChatContainerRoot className="min-h-0 flex-1">
-			<ChatContainerContent className="gap-5 px-5 py-5 h-full w-full">
+			<ChatContainerContent className="h-full w-full gap-5 px-5 py-5">
 				{messages.length === 0 ? (
 					<EmptyChat />
 				) : (
