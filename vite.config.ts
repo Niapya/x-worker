@@ -28,6 +28,8 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@": resolve("src/client"),
+
+			// Import Server bundler instead of browser bundler
 			"just-bash": resolve(
 				"node_modules/just-bash/dist/bundle/index.js",
 			),

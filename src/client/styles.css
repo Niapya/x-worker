@@ -12,10 +12,6 @@ body {
 }
 
 :root {
-	color-scheme: light;
-	font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-	font-synthesis: none;
-	text-rendering: optimizeLegibility;
 	--background: oklch(0.985 0.004 106);
 	--foreground: oklch(0.16 0.018 250);
 	--card: oklch(1 0 0);
@@ -48,6 +44,10 @@ body {
 	--sidebar-accent-foreground: oklch(0.18 0.018 250);
 	--sidebar-border: oklch(0.86 0.018 245);
 	--sidebar-ring: var(--ring);
+	font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+	font-synthesis: none;
+	color-scheme: light;
+	text-rendering: optimizeLegibility;
 }
 
 @theme inline {
@@ -144,16 +144,16 @@ textarea {
 
 .session-row {
 	display: flex;
-	width: 100%;
+	gap: 0.75rem;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
-	border: 1px solid transparent;
-	border-radius: var(--radius);
-	background: transparent;
+	width: 100%;
 	padding: 0.75rem;
 	color: var(--sidebar-foreground);
 	text-align: left;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
 }
 
 .session-row:hover {
@@ -161,8 +161,8 @@ textarea {
 }
 
 .session-row[data-active="true"] {
-	border-color: var(--sidebar-border);
 	background: var(--background);
+	border-color: var(--sidebar-border);
 	box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
 }
 
