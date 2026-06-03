@@ -1,15 +1,47 @@
-/**
- * For more details on how to configure Wrangler, refer to:
- * https://developers.cloudflare.com/workers/wrangler/configuration/
- */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "x-worker",
-  "main": "src/server.ts",
-  "compatibility_date": "2026-03-02",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-05-25",
   "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/agents/*"],
+  },
   "ai": {
     "binding": "AI",
     "remote": true,
+  },
+  "kv_namespaces": [
+    {
+      "binding": "AGENT_KV",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AGENT_OBJECTS",
+      "bucket_name": "x-worker-agent-objects",
+      "preview_bucket_name": "x-worker-agent-objects-preview",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "class_name": "ChatAgent",
+        "name": "ChatAgent",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "new_sqlite_classes": ["ChatAgent"],
+      "tag": "v1",
+    },
+  ],
+
+  // Dev for free plan
+  "limits": {
+    "cpu_ms": 10,
+    "subrequests": 50,
   },
 }

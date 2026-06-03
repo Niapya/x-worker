@@ -16,7 +16,7 @@
 		}
 	},
 	"files": {
-		"includes": ["src/**", "!src/components/ui"]
+		"includes": ["src/**", "!src/client/components/ui"]
 	},
 	"linter": {
 		"rules": {
